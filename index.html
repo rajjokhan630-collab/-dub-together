@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101018">
+  <title>DubTogether — Make every scene yours</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="ambient a1"></div><div class="ambient a2"></div>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-icon">D</span><span>Dub<span class="accent">Together</span></span></a>
+    <div class="top-actions"><span id="connection" class="status"><i></i> Demo mode</span><button class="btn ghost small" id="howBtn">How to play</button></div>
+  </header>
+
+  <main>
+    <section id="home" class="view active">
+      <div class="hero">
+        <div class="eyebrow"><span class="spark"></span> THE FRIENDS-ONLY DUBBING PARTY</div>
+        <h1>Same scene.<br><span class="gradient">Completely different</span> voices.</h1>
+        <p class="lead">Pick a clip, give everyone a character, record your own dialogue, then vote for the funniest dub.</p>
+        <div class="hero-actions"><button class="btn primary" id="createRoom">Create a room <span>↗</span></button><button class="btn secondary" id="joinToggle">Join with code</button></div>
+        <div id="joinBox" class="join-box hidden"><input id="joinCode" maxlength="6" placeholder="ROOM CODE" autocomplete="off"><button class="btn primary" id="joinRoom">Join room</button></div>
+        <div class="hero-note"><span>●</span> Private rooms · 2–8 players · Browser-based</div>
+      </div>
+      <div class="feature-grid">
+        <article class="feature"><div class="feature-icon">🎬</div><h3>Find a scene</h3><p>Use the sample library, a permitted video link, or upload your own clip.</p></article>
+        <article class="feature"><div class="feature-icon">🎙️</div><h3>Record your role</h3><p>Each player records their character's lines right in the browser.</p></article>
+        <article class="feature"><div class="feature-icon">🏆</div><h3>Vote & laugh</h3><p>Play the finished dub together and vote for the best performance.</p></article>
+      </div>
+    </section>
+
+    <section id="room" class="view">
+      <div class="room-head">
+        <div><div class="eyebrow">PRIVATE ROOM</div><h2 id="roomTitle">Your room</h2><p class="muted">Share this code with your friends.</p></div>
+        <div class="code-card"><span>ROOM CODE</span><strong id="roomCode">------</strong><button class="btn ghost small" id="copyCode">Copy</button></div>
+      </div>
+      <div class="room-layout">
+        <div class="panel">
+          <div class="panel-title"><h3>Players <span id="playerCount" class="count">1/8</span></h3><span id="hostLabel" class="pill">HOST</span></div>
+          <div id="players" class="players"></div>
+          <div class="panel-divider"></div>
+          <h3 class="subhead">Choose a clip</h3>
+          <div class="tabs"><button class="tab active" data-tab="library">Clip library</button><button class="tab" data-tab="link">Video link</button><button class="tab" data-tab="upload">Upload</button></div>
+          <div id="tab-library" class="tab-content">
+            <p class="hint">Starter scenes are demo placeholders. Add your own permitted video or use a source that allows embedding.</p>
+            <div class="clip-grid">
+              <button class="clip-card" data-sample="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" data-name="Flower close-up"><span class="clip-thumb thumb1">🌸</span><b>Flower close-up</b><small>Sample · public demo</small></button>
+              <button class="clip-card" data-sample="https://media.w3.org/2010/05/sintel/trailer.mp4" data-name="Sintel trailer"><span class="clip-thumb thumb2">🐉</span><b>Sintel trailer</b><small>Sample · Blender project</small></button>
+            </div>
+            <p class="hint tiny">The starter library is intentionally small. A searchable third-party catalogue can be added using a provider API and its licensing rules.</p>
+          </div>
+          <div id="tab-link" class="tab-content hidden"><label>Direct video URL (MP4/WebM)</label><input id="videoUrl" placeholder="https://example.com/clip.mp4"><button class="btn secondary full" id="useLink">Use this video</button><p class="hint">This accepts direct video files, not arbitrary YouTube/Netflix pages. Only use content you have permission to use.</p></div>
+          <div id="tab-upload" class="tab-content hidden"><label>Upload a video clip</label><input id="videoFile" type="file" accept="video/mp4,video/webm,video/ogg"><p class="hint">Local preview works immediately. Shared cloud storage requires connecting Supabase and configuring the clip bucket.</p><button class="btn secondary full" id="uploadClip">Load selected clip</button></div>
+          <div class="panel-divider"></div>
+          <h3 class="subhead">Clip settings</h3>
+          <div class="trim-grid"><div><label>Start (seconds)</label><input id="trimStart" type="number" min="0" step=".1" value="0"></div><div><label>End (seconds)</label><input id="trimEnd" type="number" min="0" step=".1" placeholder="Clip end"></div></div>
+          <button class="btn primary full" id="saveClip">Save scene for room</button>
+          <p id="clipStatus" class="hint">No scene selected yet.</p>
+        </div>
+
+        <div class="panel studio">
+          <div class="panel-title"><h3>Dub studio</h3><span class="pill subtle">LIVE ROOM</span></div>
+          <div class="video-wrap"><video id="sceneVideo" controls playsinline preload="metadata"></video><div id="videoEmpty" class="video-empty"><span>▶</span><b>Your scene appears here</b><small>Choose a clip from the left panel</small></div></div>
+          <div class="video-controls"><button class="btn ghost small" id="previewScene">Preview trimmed scene</button><span id="clipDuration" class="muted">No clip loaded</span></div>
+          <div class="panel-divider"></div>
+          <div class="panel-title"><h3>Characters & recording</h3><span class="hint">Host assigns roles</span></div>
+          <div id="roles" class="roles"><p class="hint">Choose a scene and assign each player a character.</p></div>
+          <div class="record-box">
+            <div><b id="myRole">Your role: not assigned</b><p class="hint">Record your voice for the selected scene.</p></div>
+            <div class="record-actions"><button id="recordBtn" class="btn record" disabled>● Record</button><span id="recordTimer" class="timer">00:00</span></div>
+            <audio id="myPreview" controls class="audio-preview hidden"></audio>
+          </div>
+          <div class="panel-divider"></div>
+          <div class="panel-title"><h3>Round controls</h3><span class="hint" id="roundStatus">Waiting for scene</span></div>
+          <div class="round-actions"><button class="btn secondary" id="startPlayback" disabled>▶ Play combined dub</button><button class="btn secondary" id="openVoting" disabled>Start voting</button></div>
+          <div id="voteArea" class="vote-area hidden"><h3>Vote for the best dub</h3><div id="voteChoices"></div><button class="btn primary full" id="submitVote">Submit vote</button></div>
+          <div id="results" class="results hidden"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="howDialog"><div class="dialog-head"><h2>How to play</h2><button class="icon-btn" id="closeHow">✕</button></div><ol><li>Create a private room and share the six-character code.</li><li>Choose a clip, then set its start and end points.</li><li>The host assigns one character to each player.</li><li>Each player records their voice in the browser.</li><li>Play the scene with everyone's recordings, then vote.</li></ol><p class="hint">Microphone access requires HTTPS (or localhost). For reliable shared rooms, connect a Supabase project using the setup guide.</p></dialog>
+
+  <footer><span>DubTogether prototype</span><span>Use clips you own or are licensed to use.</span></footer>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
