@@ -26,7 +26,7 @@ This is a starter MVP, not a finished production multiplayer service.
 6. **Clip library:** the built-in examples are starter demo videos, not a large movie catalogue. A searchable library needs a video provider API and licensing/embedding permission.
 7. **Character detection:** role assignment is manual. Automatic speaker/face identification is a separate feature and should not be assumed reliable.
 
-## Run locally
+## Run locally.
 
 The microphone API generally requires HTTPS or localhost.
 
